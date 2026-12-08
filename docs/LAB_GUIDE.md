@@ -2,7 +2,7 @@
 
 ## Scope and authorization
 
-Use this guide only on a CampusSecure instance that you own or are explicitly authorized to test. The target must contain only the repository's fictional accounts and records. Keep the Ubuntu target and Kali testing VM on a deliberately isolated Host-only network. Do not route the lab to a campus, production, or public network. The three API scenarios below are the complete intended vulnerable surface; do not run automated scanners. The normal portal remains usable in either mode.
+Use this guide only on a CampusSecure instance that you own or are explicitly authorized to test. The target must contain only the repository's fictional accounts and records. Keep the Ubuntu target and Kali testing VM on a deliberately isolated Host-only network. Do not route the lab to a campus, production, or public network. The three API scenarios below are the complete intended Burp authorization surface; do not run broad automated scanners. The bounded [enumeration fixture inventory](ffuf/README.md) is a separate scenario in the same LAB_MODE. The normal portal remains usable in either mode.
 
 Demo credentials: `alice / Student123!`, `bob / Student123!`, `admin / Admin123!`. Never substitute real accounts or data. The `LAB_MODE` environment variable is read when Flask starts. Changing it requires stopping and restarting the server. Secure Mode is the default.
 

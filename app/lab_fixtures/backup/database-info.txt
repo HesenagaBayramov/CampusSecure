@@ -1,0 +1,6 @@
+LAB-SYNTHETIC — fictional database metadata only.
+Engine: SQLite
+Illustrative location: /srv/campussecure-demo/instance/fictional.sqlite3
+Connection: local file; no network database listener
+Tables: users, student_profiles, academic_requests, announcements (names only)
+No database rows, hashes or connection credentials are included.

@@ -1,0 +1,7 @@
+LAB-SYNTHETIC — illustrative historical configuration, not runtime settings.
+hostname=campus-demo.example.test
+os_family=Ubuntu Server 24.04 LTS (fictional inventory)
+service=campus-demo.service
+web_port=5000
+network=isolated Host-only training network
+debug_metadata=archived simulated diagnostics only

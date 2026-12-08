@@ -1,0 +1,5 @@
+# LAB-SYNTHETIC — simulated errors, not live exception traces.
+2026-10-02T09:05:00Z ERROR component=demo-report route=/admin/requests exception=DemoReportError
+2026-10-02T09:05:01Z DEBUG module=fictional-report-builder path=/srv/campussecure-demo/reports
+2026-10-02T09:06:00Z WARN route=/backup/ detail=illustrative_legacy_publish_rule
+No actual stack traces, tokens or session cookies are present.

@@ -1,0 +1,5 @@
+# LAB-SYNTHETIC — invented log entries, not generated at runtime.
+2026-10-02T09:00:00Z INFO service=campus-demo action=start
+2026-10-02T09:01:04Z INFO route=/login actor=student_demo_01 outcome=authenticated
+2026-10-02T09:02:11Z DEBUG route=/student/dashboard component=demo-request-summary
+2026-10-02T09:03:15Z WARN route=/api/profile validation=fictional_missing_field

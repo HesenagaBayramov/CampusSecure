@@ -1,0 +1,5 @@
+LAB-SYNTHETIC — invented system inventory, not output of host commands.
+OS: Ubuntu Server 24.04 LTS
+Hostname: campus-demo.example.test
+Illustrative IP: 192.0.2.10 (documentation range, not a connection target)
+Network: VirtualBox Host-only training segment

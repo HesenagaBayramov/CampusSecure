@@ -2,7 +2,7 @@
 
 ## Purpose and deployment boundary
 
-CampusSecure is one Flask application with a responsive HTML portal and three JSON lab endpoints. The same code, route map, and SQLite schema operate in `secure` and `vulnerable` modes. Its intended deployment is a local Ubuntu Server 24.04 VM accessible only from an authorized Kali Linux VM over an isolated Host-only virtual network. A loopback-only instance is the default. The diagram describes the **planned demonstration topology**, not a network connection verified in this workspace.
+CampusSecure is one Flask application with a responsive HTML portal and three JSON lab endpoints and a synthetic disclosure blueprint. The same code, route map, and SQLite schema operate in `secure` and `vulnerable` modes. Its intended deployment is a local Ubuntu Server 24.04 VM accessible only from an authorized Kali Linux VM over an isolated Host-only virtual network. A loopback-only instance is the default. The diagram describes the **planned demonstration topology**, not a network connection verified in this workspace.
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ The public or campus network has **no connection** to this topology. The operato
 | `app/student.py` | Student dashboard, profile form, request list and owner-scoped detail |
 | `app/admin.py` | Administrator dashboard, academic request review, announcement CRUD |
 | `app/api.py` | Three JSON lab endpoints, payload validation, status/JSON responses |
-| `app/lab_policy.py` | The only mode-dependent authorization decisions |
+| `app/lab_policy.py` | The three API authorization decisions and fixture-access policy |
 | `app/db.py` | SQLite connection lifecycle, schema, deterministic seed and reset |
 | `run.py` | Local server entry point and explicit bind-address checks |
 | `scripts/` | Terminal entry points for seed and reset |
@@ -93,8 +93,16 @@ The API accepts JSON objects or URL-encoded form fields for POSTs. Success and f
 
 ## Security boundaries and limitations
 
-- Authentication, CSRF, bound SQL parameters, role checks, and ownership checks are server-side. Mode differences are confined to the three named API policies.
+- Authentication, CSRF, bound SQL parameters, role checks, and ownership checks are server-side. Mode differences are confined to the three named API policies and fixture-access policy.
 - The database and credentials contain only synthetic records. Reset before each scenario, especially after a role update.
 - `run.py` checks an assigned private IPv4 and interface name; the human operator verifies Host-only topology, isolation, firewall rules, and absence of public routes.
 - The built-in Flask server and published credentials are appropriate only for this educational lab. The project does not claim production readiness or a full security audit.
 - Manual Burp and VM evidence remains pending; see [SECURITY_REPORT.md](SECURITY_REPORT.md) and [LAB_GUIDE.md](LAB_GUIDE.md).
+
+## Enumeration fixture extension
+
+app/disclosure.py exposes explicit root-level crawler and directory/file
+routes; app/lab_policy.py gates internal fixtures using the same captured
+LAB_MODE. app/lab_fixtures is outside app/static. The module performs no
+live host introspection, database writes or Linux account management.
+See [fixture inventory](ffuf/README.md) for the HTTP contract.

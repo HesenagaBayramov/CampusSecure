@@ -1,0 +1,5 @@
+LAB-SYNTHETIC — fictional backup inventory.
+2026-10-01: Archived old staging configuration for a simulated maintenance window.
+2026-10-02: Review publication rules for the historical backup notes.
+Archive label: demo-backup-2026-10
+No actual backup archive, database dump or recovery secret is included.

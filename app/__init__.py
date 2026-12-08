@@ -66,11 +66,13 @@ def create_app(test_config=None):
     from .student import bp as student_bp
     from .admin import bp as admin_bp
     from .api import bp as api_bp
+    from .disclosure import bp as disclosure_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(student_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(disclosure_bp)
 
     def error_page(status, heading, message, api_code):
         if request.path.startswith("/api/"):

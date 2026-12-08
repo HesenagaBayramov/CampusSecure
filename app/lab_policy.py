@@ -1,7 +1,8 @@
-"""The three mode-dependent authorization decisions for the isolated lab.
+"""Mode-dependent API authorization and fictional disclosure decisions.
 
-Only the API routes call these functions. The normal HTML portal keeps its
-existing ownership and role checks in either mode.
+The API uses the original three authorization policies. The disclosure
+blueprint uses a separate fixture-access policy. The normal HTML portal
+keeps its existing ownership and role checks in either mode.
 """
 
 from flask import current_app
@@ -22,4 +23,9 @@ def may_create_announcement(role):
 
 
 def may_assign_own_role():
+    return mode() == "vulnerable"
+
+
+def may_disclose_lab_files():
+    """Allow only the fictional fixture surface in Vulnerable Mode."""
     return mode() == "vulnerable"

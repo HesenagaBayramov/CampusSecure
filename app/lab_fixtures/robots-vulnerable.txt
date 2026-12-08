@@ -1,0 +1,6 @@
+# LAB-SYNTHETIC: crawler hints, not access control.
+User-agent: *
+Disallow: /backup/
+Disallow: /logs/
+Disallow: /old-config/
+Disallow: /server-info/

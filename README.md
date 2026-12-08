@@ -2,7 +2,7 @@
 
 CampusSecure is a fictional university student portal for an authorized, isolated Information Security laboratory. Students can sign in, view a dashboard, edit contact details, follow academic requests, and read announcements. Administrators can review requests and manage announcements. The same Flask application supports three controlled API authorization scenarios for manual comparison with Burp Suite.
 
-**Academic purpose:** demonstrate how server-side ownership, role, and field authorization affect HTTP responses and database state. `LAB_MODE=secure` is the default. `LAB_MODE=vulnerable` changes only the three documented API decisions for this synthetic lab. The interface, routes, and schema are the same in both modes. No real people, university systems, external APIs, cloud services, or public targets are involved.
+**Academic purpose:** demonstrate how server-side ownership, role, and field authorization affect HTTP responses and database state. `LAB_MODE=secure` is the default. `LAB_MODE=vulnerable` changes the three documented API authorization decisions and enables the fictional HTTP disclosure surface for this synthetic lab. The interface, routes, and schema are the same in both modes. No real people, university systems, external APIs, cloud services, or public targets are involved.
 
 ## Technology and features
 
@@ -179,7 +179,7 @@ Both suites use temporary SQLite databases and do not mutate the default demonst
 | Host-only startup fails | Verify all three Host-only settings and the selected adapter's assigned private IPv4. |
 | Kali cannot connect | Check the two VM adapters, IP routes, Flask listener, and existing firewall policy. Do not bind to `0.0.0.0` or disable the firewall. |
 
-Use only the fictional seed data and an explicitly authorized, isolated target. Do not run automated scanners or connect the vulnerable instance to a public or university network. Finish by stopping Flask, closing Burp, and resetting the database if the demo should return to its original state.
+Use only the fictional seed data and an explicitly authorized, isolated target. Do not run broad automated scanners or connect the vulnerable instance to a public or university network. The bounded enumeration fixture inventory is documented below. Finish by stopping Flask, closing Burp, and resetting the database if the demo should return to its original state.
 
 Additional documents: [architecture](docs/PROJECT_ARCHITECTURE.md), [security report](docs/SECURITY_REPORT.md), and [seven-slide presentation outline](docs/PRESENTATION_OUTLINE.md).
 
@@ -193,3 +193,13 @@ python -m scripts.build_presentation
 ```
 
 The build script reopens the saved PPTX and checks its seven-slide structure. Brief presenter notes are in [SPEAKER_NOTES.md](docs/presentation/SPEAKER_NOTES.md). Manual Burp captures remain placeholders until the authorized lab is performed.
+
+## Information disclosure extension — Stage 1
+
+The existing LAB_MODE controls four synthetic HTTP directories and their
+allowlisted files. Vulnerable Mode serves them; Secure Mode returns 404.
+Fixtures are outside app/static. No real logs, system data, passwords or
+SSH keys are served. The original three Burp scenarios are unchanged.
+See [fixture inventory and wordlist](docs/ffuf/README.md) for the expected
+HTTP comparison. Tests are in tests/test_disclosure.py. The later FFUF,
+SSH and Linux assessment procedures and real observations remain pending.

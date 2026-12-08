@@ -1,0 +1,9 @@
+# LAB-SYNTHETIC — archived fictional settings, not the running configuration.
+application=CampusSecure Training Portal
+environment=fictional-staging
+hostname=campus-demo.example.test
+database_engine=sqlite
+database_path=/srv/campussecure-demo/instance/fictional.sqlite3
+ssh_lab_user=campuslab
+ssh_credential_reference=INSTRUCTOR_PROVISIONED_PUBLIC_KEY_ONLY
+# This reference is not a credential. No account is created by this application.

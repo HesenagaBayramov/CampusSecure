@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Index of /{{ directory }}/ | CampusSecure</title>
+</head>
+<body>
+  <main>
+    <h1>Index of /{{ directory }}/</h1>
+    <p>CampusSecure educational laboratory — fictional files only.</p>
+    <ul>
+      {% for filename in filenames %}
+      <li><a href="{{ url_for(file_endpoint, filename=filename) }}">{{ filename }}</a></li>
+      {% endfor %}
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,6 @@
+LAB-SYNTHETIC — invented service inventory.
+Service label: campus-demo.service
+Application: Flask / SQLite training portal
+Illustrative web port: 5000
+SSH: independent instructor-managed public-key access only
+No live service status or real network information is collected.

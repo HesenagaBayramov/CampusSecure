@@ -1,0 +1,5 @@
+LAB-SYNTHETIC — invented deployment notes.
+Historical staging directory: /srv/campussecure-demo
+Training network: isolated VirtualBox Host-only segment
+The example campuslab account is separately provisioned by an instructor.
+Web metadata does not grant system access.

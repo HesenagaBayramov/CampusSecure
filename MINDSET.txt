@@ -35,3 +35,8 @@ SON YENİLƏNMƏ — 2026-11-09, /understand
 - Lokal interaktiv dashboard Vite ilə 127.0.0.1:5173 ünvanında başladıldı. Bu sessiya müvəqqətidir; növbəti dəfə prosesin hələ işlədiyini yoxla. Tokenli URL cari çatın nəticəsində verilib.
 - Hazır viewer paketi v2.9.8 üçün 404 verdi; dashboard yerli Vite ehtiyat yolu ilə işə salındı.
 - `.ua/` qrafın generasiya çıxışıdır; hansı faylların Git-də izlənildiyini `git status` ilə yoxla.
+
+YENİ MƏRHƏLƏ — 2026-12-08, enumeration fixture structure
+- Existing LAB_MODE controls four fictional directory indexes and ten allowlisted files; robots.txt and sitemap.xml stay public. Secure Mode blocks internal fixtures at the backend. No new mode, server, dependency or database change.
+- Files: app/disclosure.py, app/lab_fixtures/, app/templates/disclosure/, docs/ffuf/README.md and campussecure-routes.txt, tests/test_disclosure.py. Full FFUF, SSH and LinPEAS guides and manual evidence are later stages.
+- Prior .ua/ graph is a historical snapshot; actual JSON had 128 nodes, 256 edges, 7 layers, 14 tour steps and 8 unconnected nodes. Refresh the graph after the extension. Do not claim new tests were executed without actual results.

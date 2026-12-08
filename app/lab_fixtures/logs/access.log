@@ -1,0 +1,4 @@
+# LAB-SYNTHETIC — invented access events; documentation-range addresses.
+192.0.2.10 - - [02/Oct/2026:09:01:04 +0000] "GET /login HTTP/1.1" 200
+192.0.2.10 - - [02/Oct/2026:09:02:11 +0000] "GET /student/dashboard HTTP/1.1" 200
+198.51.100.20 - - [02/Oct/2026:09:04:20 +0000] "GET /old-config/ HTTP/1.1" 200

@@ -1,0 +1,3 @@
+# LAB-SYNTHETIC: no internal route hints.
+User-agent: *
+Disallow:
