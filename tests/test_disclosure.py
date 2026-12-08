@@ -149,3 +149,60 @@ def test_wordlist_matches_allowlisted_paths():
     assert set(entries) == {p.lstrip("/") for p in INTERNAL_PATHS} | {
         "login", "robots.txt", "sitemap.xml", "lab-not-present",
     }
+
+
+@pytest.mark.parametrize("mode", ["secure", "vulnerable"])
+def test_operator_configured_lab_ssh_metadata(tmp_path, mode):
+    app = create_app({
+        "TESTING": True,
+        "SECRET_KEY": "test-only-key",
+        "DATABASE": str(tmp_path / "ssh-metadata.sqlite3"),
+        "LAB_MODE": mode,
+        "LAB_SSH_HOST": "192.168.56.10",
+        "LAB_SSH_USER": "campuslab_student",
+    })
+    app.config["LAB_SSH_HOST"] = "192.168.56.99"
+    app.config["LAB_SSH_USER"] = "campuslab_other"
+    response = app.test_client().get("/backup/old-config.txt")
+    if mode == "secure":
+        assert response.status_code == 404
+        assert b"192.168.56.10" not in response.data
+        assert b"campuslab_student" not in response.data
+        assert app.extensions["campussecure_lab_ssh"] is None
+    else:
+        assert response.status_code == 200
+        assert response.mimetype == "text/plain"
+        assert response.headers["Cache-Control"] == "no-store"
+        assert b"ssh_lab_host=192.168.56.10" in response.data
+        assert b"ssh_lab_user=campuslab_student" in response.data
+        assert b"192.168.56.99" not in response.data
+        assert b"campuslab_other" not in response.data
+        assert b"ssh_credential_reference=INSTRUCTOR_PROVISIONED_PUBLIC_KEY_ONLY" in response.data
+
+
+@pytest.mark.parametrize("host,user", [
+    ("8.8.8.8", "campuslab"),
+    ("127.0.0.1", "campuslab"),
+    ("192.0.2.10", "campuslab"),
+    ("192.168.56.10", "root"),
+    ("192.168.56.10", "ubuntu"),
+    ("192.168.56.10", "campuslab\npassword=example"),
+    ("192.168.56.10", None),
+    (None, "campuslab"),
+])
+def test_reject_unapproved_lab_ssh_metadata(tmp_path, host, user):
+    with pytest.raises(ValueError, match="Lab SSH metadata|dedicated campuslab"):
+        create_app({
+            "TESTING": True,
+            "DATABASE": str(tmp_path / "reject.sqlite3"),
+            "LAB_MODE": "vulnerable",
+            "LAB_SSH_HOST": host,
+            "LAB_SSH_USER": user,
+        })
+
+
+def test_lab_ssh_metadata_defaults_to_fictional(tmp_path):
+    response = make_app(tmp_path, "vulnerable").test_client().get("/backup/old-config.txt")
+    assert response.status_code == 200
+    assert b"ssh_lab_host=NOT_CONFIGURED" in response.data
+    assert b"ssh_lab_user=campuslab" in response.data

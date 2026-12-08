@@ -203,3 +203,7 @@ SSH keys are served. The original three Burp scenarios are unchanged.
 See [fixture inventory and wordlist](docs/ffuf/README.md) for the expected
 HTTP comparison. Tests are in tests/test_disclosure.py. The later FFUF,
 SSH and Linux assessment procedures and real observations remain pending.
+
+For optional operator-approved SSH endpoint metadata in the fictional backup,
+see [the Host-only deployment example](docs/ffuf/README.md#optional-ubuntu-lab-endpoint-metadata).
+No real credentials are stored in the project or served through HTTP.

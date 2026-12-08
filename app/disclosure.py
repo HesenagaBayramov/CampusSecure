@@ -1,8 +1,10 @@
 """Mode-gated HTTP exposure of synthetic teaching fixtures."""
 
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
+import re
 
-from flask import Blueprint, abort, render_template, send_from_directory
+from flask import Blueprint, Response, abort, current_app, render_template, send_from_directory
 
 from . import lab_policy
 
@@ -15,6 +17,35 @@ LAB_FILES = {
     "old-config": ("server-settings.txt", "deployment-notes.txt"),
     "server-info": ("system-info.txt", "service-info.txt"),
 }
+
+
+# Only RFC1918 addresses and dedicated training-account names are accepted.
+# Never discover OS accounts, inspect live SSH settings or trust request headers.
+PRIVATE_LAB_NETWORKS = tuple(
+    IPv4Network(network) for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
+
+
+def configure_lab_ssh_metadata(app):
+    """Capture optional operator-approved SSH lab metadata at startup."""
+    app.extensions["campussecure_lab_ssh"] = None
+    if app.extensions["campussecure_lab_mode"] != "vulnerable":
+        return
+    host = app.config.get("LAB_SSH_HOST")
+    user = app.config.get("LAB_SSH_USER")
+    if host is None and user is None:
+        return
+    if not isinstance(host, str):
+        raise ValueError("Lab SSH metadata requires the verified Host-only IPv4")
+    try:
+        address = IPv4Address(host)
+    except ValueError:
+        raise ValueError("Lab SSH metadata requires a private IPv4") from None
+    if not any(address in network for network in PRIVATE_LAB_NETWORKS):
+        raise ValueError("Lab SSH metadata requires an RFC1918 IPv4")
+    if not isinstance(user, str) or not re.fullmatch(r"campuslab(?:[-_][a-z0-9]{1,20})?", user):
+        raise ValueError("Use a dedicated campuslab training account name")
+    app.extensions["campussecure_lab_ssh"] = (str(address), user)
 
 
 def require_disclosure_mode():
@@ -65,6 +96,14 @@ def lab_file(directory, filename):
     require_disclosure_mode()
     if filename not in LAB_FILES[directory]:
         abort(404)
+    metadata = current_app.extensions["campussecure_lab_ssh"]
+    if directory == "backup" and filename == "old-config.txt" and metadata:
+        # Only the fixed fictional template receives approved lab metadata.
+        host, user = metadata
+        content = (FIXTURE_ROOT / "backup" / "old-config.txt").read_text(encoding="utf-8")
+        content = content.replace("ssh_lab_host=NOT_CONFIGURED", f"ssh_lab_host={host}")
+        content = content.replace("ssh_lab_user=campuslab", f"ssh_lab_user={user}")
+        return Response(content, mimetype="text/plain")
     return fixture_response(directory, filename)
 
 

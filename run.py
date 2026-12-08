@@ -58,5 +58,13 @@ def selected_host():
 
 
 if __name__ == "__main__":
-    app = create_app()
-    app.run(host=selected_host(), port=5000, debug=False, use_reloader=False)
+    host = selected_host()
+    lab_user = os.environ.get("CAMPUSSECURE_LAB_SSH_USER")
+    # The address has passed the existing interface checks. The operator must
+    # still verify Host-only isolation and the account's lack of privileges.
+    lab_config = (
+        {"LAB_SSH_HOST": host, "LAB_SSH_USER": lab_user}
+        if lab_user is not None else None
+    )
+    app = create_app(lab_config)
+    app.run(host=host, port=5000, debug=False, use_reloader=False)

@@ -66,7 +66,9 @@ def create_app(test_config=None):
     from .student import bp as student_bp
     from .admin import bp as admin_bp
     from .api import bp as api_bp
-    from .disclosure import bp as disclosure_bp
+    from .disclosure import bp as disclosure_bp, configure_lab_ssh_metadata
+
+    configure_lab_ssh_metadata(app)
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(student_bp)
