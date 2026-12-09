@@ -46,7 +46,11 @@ def test_internal_fixture_paths(tmp_path, mode):
             assert b"LAB-SYNTHETIC" not in response.data
         elif path in FILE_PATHS:
             assert response.mimetype == "text/plain"
-            assert b"LAB-SYNTHETIC" in response.data
+            if path == "/backup/id_rsa":
+                assert response.data.startswith(b"-----BEGIN OPENSSH PRIVATE KEY-----")
+                assert response.data.rstrip().endswith(b"-----END OPENSSH PRIVATE KEY-----")
+            else:
+                assert b"LAB-SYNTHETIC" in response.data
         else:
             directory = path.strip("/")
             for filename in LAB_FILES[directory]:
@@ -128,6 +132,10 @@ def test_fixture_inventory_is_synthetic_and_outside_static():
     }
     for name in names:
         content = (FIXTURE_ROOT / name).read_text(encoding="utf-8")
+        if name == "backup/id_rsa":
+            assert content.startswith("-----BEGIN OPENSSH PRIVATE KEY-----")
+            assert content.rstrip().endswith("-----END OPENSSH PRIVATE KEY-----")
+            continue  # The disposable key is the one intentional exception.
         assert "LAB-SYNTHETIC" in content
         assert "PRIVATE KEY-----" not in content
         assert "Admin123!" not in content and "Student123!" not in content
@@ -141,6 +149,9 @@ def test_fixture_inventory_is_synthetic_and_outside_static():
     assert "ssh_credential_reference=INSTRUCTOR_PROVISIONED_PUBLIC_KEY_ONLY" in (
         FIXTURE_ROOT / "backup" / "old-config.txt"
     ).read_text(encoding="utf-8")
+    public_key = (ROOT / "docs" / "ffuf" / "campussecure_lab_id_rsa.pub").read_text(encoding="utf-8")
+    assert public_key.startswith("ssh-rsa ")
+    assert "CampusSecure disposable lab key - do not reuse" in public_key
 
 
 def test_wordlist_matches_allowlisted_paths():

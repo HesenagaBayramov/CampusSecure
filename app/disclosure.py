@@ -12,7 +12,7 @@ bp = Blueprint("disclosure", __name__)
 # Never place these fixtures in Flask's public static directory.
 FIXTURE_ROOT = Path(__file__).with_name("lab_fixtures")
 LAB_FILES = {
-    "backup": ("old-config.txt", "backup-notes.txt", "database-info.txt"),
+    "backup": ("old-config.txt", "backup-notes.txt", "database-info.txt", "id_rsa"),
     "logs": ("application.log", "access.log", "error.log"),
     "old-config": ("server-settings.txt", "deployment-notes.txt"),
     "server-info": ("system-info.txt", "service-info.txt"),

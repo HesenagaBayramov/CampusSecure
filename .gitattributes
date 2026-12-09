@@ -1,0 +1,2 @@
+app/lab_fixtures/backup/id_rsa -text
+docs/ffuf/campussecure_lab_id_rsa.pub text eol=lf

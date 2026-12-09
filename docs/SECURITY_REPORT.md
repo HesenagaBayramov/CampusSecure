@@ -149,3 +149,9 @@ Suggested local evidence directory after collection: `docs/evidence/` (create it
 ## 19. Conclusion
 
 The implemented application provides a repeatable comparison of three common authorization failures while preserving normal portal functionality. Stage 5 automated verification passed for both modes and for reset, authentication, page rendering, and database effects. The remaining delivery activity is to perform the authorized Host-only Ubuntu/Kali Burp walkthrough, insert genuine evidence into the marked slots, and present the observed comparison. Until that occurs, manual results remain **unverified**.
+
+## Addendum — FFUF disclosure and disposable lab key (2026-12-09)
+
+After the original three-scenario assessment, the separate FFUF teaching extension added four mode-gated directory indexes and eleven allowlisted files. One file, `/backup/id_rsa`, is a newly generated disposable RSA private key intentionally published for this isolated laboratory. The corresponding public key is in `docs/ffuf/campussecure_lab_id_rsa.pub`. It grants no access unless the VM operator installs that public key for a new dedicated `campuslab` account. The key must not be authorized on any other machine. Vulnerable Mode returns `200` for the file; Secure Mode returns `404`. The original Burp authorization scenarios and SQLite schema are unchanged.
+
+**Executed local checks for this revision:** the private/public key pair matched when derived with `ssh-keygen -y`; `python -m pytest tests/test_disclosure.py -q` reported **23 passed**; the complete pytest suite reported **67 passed, 2 subtests passed**. The focused suite is part of the complete suite, not additional independent tests. No live FFUF request, SSH login, Host-only isolation check or LinPEAS run was performed by this Codex session. The user supplied screenshots showing FFUF output and an Ubuntu `enp0s8` address, but those are not a complete verified manual evidence package.

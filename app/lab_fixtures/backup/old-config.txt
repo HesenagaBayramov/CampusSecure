@@ -5,7 +5,10 @@ hostname=campus-demo.example.test
 database_engine=sqlite
 database_path=/srv/campussecure-demo/instance/fictional.sqlite3
 ssh_lab_host=NOT_CONFIGURED
+ssh_lab_port=22
 ssh_lab_user=campuslab
+ssh_auth_method=publickey
+ssh_key_backup_path=/backup/id_rsa
 ssh_credential_reference=INSTRUCTOR_PROVISIONED_PUBLIC_KEY_ONLY
 # The host and dedicated lab username may be supplied by the operator at startup.
-# This reference is not a credential. No account is created by this application.
+# The backup key is disposable and must only be authorized on this isolated lab VM.

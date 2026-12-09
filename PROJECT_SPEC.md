@@ -74,7 +74,11 @@ Run `python -m scripts.reset_db` before a scenario to restore Alice and Bob as s
 A fifth blueprint uses the existing startup mode to serve only fictional
 allowlisted HTTP resources outside app/static. Public crawler files remain
 available in both modes; internal hints appear only in Vulnerable Mode.
-Four directory indexes and ten files return 200 in Vulnerable Mode and
-404 in Secure Mode. See [the fixture inventory](docs/ffuf/README.md).
-No existing route contract or database schema changes. SSH and Linux
-assessment remain separate, manual later stages.
+Four directory indexes and eleven allowlisted files return 200 in
+Vulnerable Mode and 404 in Secure Mode. One file, `/backup/id_rsa`, is a
+newly generated disposable RSA private key for this isolated lab; its
+public half is in `docs/ffuf/`. It authenticates only if the operator
+installs that public key for a dedicated `campuslab` account on the VM.
+Never use the pair outside this lab. See [the fixture inventory](docs/ffuf/README.md).
+No existing API contract or database schema changes. Actual SSH login and
+Linux assessment remain manual and unverified.

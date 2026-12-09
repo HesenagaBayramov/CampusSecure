@@ -1,7 +1,7 @@
 CampusSecure — iş xülasəsi / MINDSET
 
 ƏSAS REPO
-- İşlək layihə: C:\Users\Asus\Desktop\CampusSecure
+- İşlək layihə: C:\Users\Asus\Desktop\Codex\CampusSecure
 - Bu söhbətin hazırkı C:\Users\Asus\Documents\ChatGPT\CompSecure qovluğu boş Git deposudur; CampusSecure kodu orada deyil.
 - Bu fayl sürətli başlanğıc xülasəsidir. Yeni tapşırıqda əvvəl bunu və `git status --short` nəticəsini oxu; sonra yalnız aidiyyəti faylları yoxla. Dəyişiklikdən və test nəticəsi barədə iddiadan əvvəl cari kodu yenə təsdiqlə.
 
@@ -37,8 +37,13 @@ SON YENİLƏNMƏ — 2026-11-09, /understand
 - `.ua/` qrafın generasiya çıxışıdır; hansı faylların Git-də izlənildiyini `git status` ilə yoxla.
 
 YENİ MƏRHƏLƏ — 2026-12-08, enumeration fixture structure
-- Existing LAB_MODE controls four fictional directory indexes and ten allowlisted files; robots.txt and sitemap.xml stay public. Secure Mode blocks internal fixtures at the backend. No new mode, server, dependency or database change.
-- Files: app/disclosure.py, app/lab_fixtures/, app/templates/disclosure/, docs/ffuf/README.md and campussecure-routes.txt, tests/test_disclosure.py. Full FFUF, SSH and LinPEAS guides and manual evidence are later stages.
+- Existing LAB_MODE controls four fictional directory indexes and now eleven allowlisted files, including a disposable lab-only key; robots.txt and sitemap.xml stay public. Secure Mode blocks internal fixtures at the backend. No new mode, server, dependency or database change.
+- Files: app/disclosure.py, app/lab_fixtures/, app/templates/disclosure/, docs/ffuf/README.md and campussecure-routes.txt, tests/test_disclosure.py. The FFUF fixture inventory and initial dedicated SSH key setup are documented; actual SSH, LinPEAS and manual evidence remain pending.
 - Prior .ua/ graph is a historical snapshot; actual JSON had 128 nodes, 256 edges, 7 layers, 14 tour steps and 8 unconnected nodes. Refresh the graph after the extension. Do not claim new tests were executed without actual results.
 
-- Optional Ubuntu deployment metadata: run.py passes the existing verified Host-only bind IPv4 plus CAMPUSSECURE_LAB_SSH_USER only when explicitly configured. The disclosure gate permits these two fields in the old-config.txt response only in Vulnerable Mode. RFC1918 and dedicated campuslab name validation, captured startup metadata, no host/account discovery or real credentials. Actual VM deployment and runtime tests remain pending.
+- Optional Ubuntu deployment metadata: run.py passes the existing verified Host-only bind IPv4 plus CAMPUSSECURE_LAB_SSH_USER only when explicitly configured. The disclosure gate permits these two fields in the old-config.txt response only in Vulnerable Mode. RFC1918 and dedicated campuslab name validation, captured startup metadata, no host/account discovery. A separately generated disposable lab key is now intentionally published; actual VM deployment and SSH login remain pending.
+
+YENİ MƏRHƏLƏ — 2026-12-09, disposable SSH key fixture
+- User explicitly requested a new purpose-built RSA key published for the isolated lab. Private half is app/lab_fixtures/backup/id_rsa; public half is docs/ffuf/campussecure_lab_id_rsa.pub. Never reuse the pair outside the dedicated campuslab VM account.
+- Vulnerable Mode serves /backup/id_rsa; Secure Mode returns 404. The Ubuntu Host-only interface/IP shown by the user was enp0s8 / 192.168.56.106; hypervisor isolation and actual SSH login still require manual verification.
+- app/disclosure.py allowlist, docs/ffuf inventory/wordlist, tests and project docs were updated. Executed locally: key pair matched via ssh-keygen; disclosure pytest 23 passed; full pytest 67 passed + 2 subtests. No live SSH login or LinPEAS run was executed here.

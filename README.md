@@ -27,6 +27,8 @@ CampusSecure/
 │   ├── student.py               # Student HTML routes
 │   ├── admin.py                 # Administrator HTML routes
 │   ├── api.py                   # Three JSON lab endpoints
+│   ├── disclosure.py            # Mode-gated FFUF teaching files
+│   ├── lab_fixtures/            # Fictional files + disposable lab key
 │   ├── lab_policy.py            # Mode-specific authorization decisions
 │   ├── db.py                    # SQLite schema, seed and reset functions
 │   ├── templates/              # Base, login, student, admin and error pages
@@ -38,15 +40,18 @@ CampusSecure/
 ├── tests/
 │   ├── test_app.py
 │   ├── test_lab_modes.py
-│   └── test_security.py
+│   ├── test_security.py
+│   └── test_disclosure.py       # FFUF mode comparison
 ├── docs/
 │   ├── LAB_GUIDE.md
 │   ├── SECURITY_REPORT.md
 │   ├── PROJECT_ARCHITECTURE.md
 │   ├── PRESENTATION_OUTLINE.md
+│   ├── ffuf/                   # Bounded wordlist + public lab key
 │   └── presentation/
 │       ├── CampusSecure_Presentation.pptx
 │       └── SPEAKER_NOTES.md
+├── presentation-web/           # Offline interactive slide deck
 ├── run.py
 ├── requirements.txt
 ├── requirements-dev.txt
@@ -205,5 +210,6 @@ HTTP comparison. Tests are in tests/test_disclosure.py. The later FFUF,
 SSH and Linux assessment procedures and real observations remain pending.
 
 For optional operator-approved SSH endpoint metadata in the fictional backup,
-see [the Host-only deployment example](docs/ffuf/README.md#optional-ubuntu-lab-endpoint-metadata).
-No real credentials are stored in the project or served through HTTP.
+see [the Ubuntu lab setup](docs/ffuf/README.md#ubuntu-values-and-dedicated-account).
+The public half of the disposable key is in `docs/ffuf/`; a separate
+`campuslab` account must be provisioned manually before any SSH login.

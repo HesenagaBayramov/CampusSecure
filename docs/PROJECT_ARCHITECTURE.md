@@ -103,6 +103,10 @@ The API accepts JSON objects or URL-encoded form fields for POSTs. Success and f
 
 app/disclosure.py exposes explicit root-level crawler and directory/file
 routes; app/lab_policy.py gates internal fixtures using the same captured
-LAB_MODE. app/lab_fixtures is outside app/static. The module performs no
-live host introspection, database writes or Linux account management.
-See [fixture inventory](ffuf/README.md) for the HTTP contract.
+LAB_MODE. app/lab_fixtures is outside app/static. One explicitly
+allowlisted file is a disposable lab-only RSA private key; it is public
+in this repository and is returned only in Vulnerable Mode. The module
+performs no live host introspection, database writes or Linux account
+management. The public half must be manually authorized only for a new
+non-privileged training account on the isolated VM. See
+[fixture inventory](ffuf/README.md) for the HTTP contract.

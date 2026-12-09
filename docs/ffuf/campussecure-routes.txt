@@ -4,6 +4,7 @@ sitemap.xml
 backup
 backup/
 backup/old-config.txt
+backup/id_rsa
 backup/backup-notes.txt
 backup/database-info.txt
 logs
