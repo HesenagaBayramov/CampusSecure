@@ -240,7 +240,12 @@ def test_backup_demo_file_shows_only_synthetic_text(tmp_path, monkeypatch):
     )
     edited = vulnerable.get("/backup/id_rsa")
     assert edited.status_code == 200
-    assert edited.data.endswith(b"Educational demonstration only.\n")
+    assert edited.data.splitlines() == [
+        b"-----BEGIN OPENSSH PRIVATE KEY-----",
+        b"SSH PRIVATE KEY PLACEHOLDER - NOT A REAL KEY",
+        b"Educational demonstration only.",
+        b"-----END OPENSSH PRIVATE KEY-----",
+    ]
 
     demo_file.write_text("unapproved file content", encoding="utf-8")
     rejected = vulnerable.get("/backup/id_rsa")

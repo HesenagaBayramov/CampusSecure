@@ -116,7 +116,12 @@ def backup_demo_file():
         or any(line not in BACKUP_DEMO_NOTES for line in lines[1:])
     ):
         abort(404)
-    return Response(b"\n".join(lines) + b"\n", mimetype="text/plain")
+    preview = b"\n".join((
+        b"-----BEGIN OPENSSH PRIVATE KEY-----",
+        *lines,
+        b"-----END OPENSSH PRIVATE KEY-----",
+    ))
+    return Response(preview + b"\n", mimetype="text/plain")
 
 
 def lab_file(directory, filename):
