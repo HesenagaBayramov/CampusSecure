@@ -118,6 +118,9 @@ def backup_demo_file():
         abort(404)
     preview = b"\n".join((
         b"-----BEGIN OPENSSH PRIVATE KEY-----",
+        b"DEMO-ONLY!mZ4pQ8vT2nX7sK5wR9cL3gH6yF1dA0uB4eJ8kN2qV7zP5",
+        b"DEMO-ONLY!tL9xC3rH6nW1gP8kS4vD2bJ7yM5aQ0eU9fZ3cR6wK2",
+        b"DEMO-ONLY!hV5qN8zF2sM7pY3rG0xK6dW4bT9jL1cA8uE5nP2vS7",
         *lines,
         b"-----END OPENSSH PRIVATE KEY-----",
     ))
