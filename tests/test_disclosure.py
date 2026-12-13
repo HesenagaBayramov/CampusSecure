@@ -208,7 +208,7 @@ def test_lab_ssh_metadata_defaults_to_fictional(tmp_path):
     assert b"ssh_lab_user=campuslab" in response.data
 
 
-def test_backup_demo_file_is_inline_and_always_empty(tmp_path, monkeypatch):
+def test_backup_demo_file_shows_only_synthetic_text(tmp_path, monkeypatch):
     secure = make_app(tmp_path, "secure").test_client()
     vulnerable = make_app(tmp_path, "vulnerable").test_client()
     assert secure.get("/backup/").status_code == 404
@@ -225,6 +225,8 @@ def test_backup_demo_file_is_inline_and_always_empty(tmp_path, monkeypatch):
 
     response = vulnerable.get("/backup/id_rsa")
     assert response.status_code == 200
-    assert response.data == b""
+    assert b"SSH PRIVATE KEY PLACEHOLDER" in response.data
+    assert b"NOT A REAL KEY" in response.data
+    assert b"nonempty test fixture" not in response.data
     assert response.mimetype == "text/plain"
     assert "Content-Disposition" not in response.headers
