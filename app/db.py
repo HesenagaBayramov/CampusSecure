@@ -38,6 +38,26 @@ CREATE TABLE IF NOT EXISTS announcements (
 );
 """
 
+LOGIN_SECURITY_SCHEMA = """
+CREATE TABLE IF NOT EXISTS login_failures (
+    ip TEXT NOT NULL,
+    attempted_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS login_failures_by_time ON login_failures(attempted_at);
+CREATE INDEX IF NOT EXISTS login_failures_by_ip ON login_failures(ip);
+
+CREATE TABLE IF NOT EXISTS login_blocks (
+    id INTEGER PRIMARY KEY,
+    ip TEXT NOT NULL,
+    failed_attempts INTEGER NOT NULL,
+    blocked_at REAL NOT NULL,
+    blocked_until REAL NOT NULL,
+    telegram_pending INTEGER NOT NULL DEFAULT 0,
+    telegram_lease_until REAL NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS login_blocks_by_ip ON login_blocks(ip, blocked_until);
+"""
+
 
 def get_db():
     if "db" not in g:
@@ -55,7 +75,7 @@ def close_db(error=None):
 
 
 def init_db():
-    get_db().executescript(SCHEMA)
+    get_db().executescript(SCHEMA + LOGIN_SECURITY_SCHEMA)
     get_db().commit()
 
 
@@ -109,7 +129,10 @@ def reset_db():
     connection = get_db()
     init_db()
     with connection:
-        for table in ("announcements", "academic_requests", "student_profiles", "users"):
+        for table in (
+            "announcements", "academic_requests", "student_profiles", "users",
+            "login_failures", "login_blocks",
+        ):
             connection.execute(f"DELETE FROM {table}")
     seed_db()
 
@@ -128,5 +151,8 @@ def reset_db_command():
 
 def init_app(app):
     app.teardown_appcontext(close_db)
+    with app.app_context():
+        # CREATE IF NOT EXISTS upgrades deployed databases without reseeding them.
+        get_db().executescript(LOGIN_SECURITY_SCHEMA)
     app.cli.add_command(seed_db_command)
     app.cli.add_command(reset_db_command)

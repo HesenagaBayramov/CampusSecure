@@ -138,6 +138,26 @@ For Vulnerable Mode, stop the server, reset again, and run `LAB_MODE=vulnerable 
 
 The development entry point is for this local lab, not deployment on a public interface. Do not use the published credentials or the HTTP session configuration for real data.
 
+### Login rate limiting and optional Telegram alerts
+
+CampusSecure counts failed sign-ins for each connection IP in a rolling window. The fifth failure within 60 seconds starts a 120-second block by default. During the block, POST `/login` returns [429 Too Many Requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429) with `Retry-After` in seconds, even for correct credentials. The login page can still be opened. A login rejected by CSRF validation before a block does not count as a credential failure.
+
+The IP comes from Flask's `request.remote_addr` in a direct Host-only deployment. Client-supplied `X-Forwarded-For` is ignored. SQLite keeps recent failures and each block's IP, failure count, and start and expiry times as Unix timestamps. Startup creates the security tables in existing databases without reseeding them.
+
+| Environment variable | Default | Purpose |
+| --- | --- | --- |
+| `CAMPUSSECURE_LOGIN_MAX_FAILURES` | `5` | Failed sign-ins needed to start a block |
+| `CAMPUSSECURE_LOGIN_WINDOW_SECONDS` | `60` | Rolling counting window in seconds |
+| `CAMPUSSECURE_LOGIN_BLOCK_SECONDS` | `120` | Duration of a new block in seconds |
+| `CAMPUSSECURE_TELEGRAM_BOT_TOKEN` | Unset | Bot API token |
+| `CAMPUSSECURE_TELEGRAM_CHAT_ID` | Unset | Destination chat ID |
+
+The numeric settings must be positive integers. Each new block logs one `login_block_started` event with the IP, failure count and duration. The login security code never logs the password, session cookie, CSRF token or Telegram credentials.
+
+Set both Telegram variables before starting the app to queue one notification per new block. The message contains the IP, failure count and block duration. The login handler only writes to SQLite. From a process using the same database and with authorized Internet access, run `python -m flask --app app flush-login-alerts` to send up to 20 queued messages using the [Telegram Bot API](https://core.telegram.org/bots/api#sendmessage). Run the command periodically for ongoing delivery, or run it manually when connectivity is available. In a Host-only environment without Internet, failed deliveries remain queued for the next run. After an ambiguous network timeout, Telegram may have accepted the message before the app can confirm delivery, so a retry can result in a duplicate message. The lab reset also clears rate-limit history and queued alerts.
+
+**Local demo with Burp Suite.** In the isolated lab, use a demo student account and submit an incorrect password five times from the same browser/IP within 60 seconds. Observe the fifth login response in Burp HTTP history, including `429` and `Retry-After`. Show the `login_block_started` event in the Flask console. After the block expires, sign in with the correct demo credentials. If Telegram is configured and connectivity is permitted, run the delivery command and show the alert in the test chat. On a Host-only run, show that the alert remains queued locally.
+
 ## Controlled security comparison
 
 Sign in through `/login`; API calls use the same session cookie. For API POST requests, send the **post-login** CSRF token in `X-CSRF-Token`, a JSON `csrf_token` field, or a form `csrf_token` field. Obtain it from a portal form after login because login rotates the session. Reset the database before each scenario.

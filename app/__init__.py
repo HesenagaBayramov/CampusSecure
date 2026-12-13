@@ -6,6 +6,7 @@ import secrets
 from flask import Flask, abort, g, jsonify, redirect, render_template, request, session, url_for
 
 from . import db
+from .login_security import active_login_block, flush_login_alerts, login_block_response
 
 
 def create_app(test_config=None):
@@ -15,6 +16,11 @@ def create_app(test_config=None):
         DATABASE=os.environ.get("CAMPUSSECURE_DATABASE")
         or os.path.join(app.instance_path, "campussecure.sqlite3"),
         LAB_MODE=os.environ.get("LAB_MODE", "secure"),
+        LOGIN_MAX_FAILURES=os.environ.get("CAMPUSSECURE_LOGIN_MAX_FAILURES", "5"),
+        LOGIN_WINDOW_SECONDS=os.environ.get("CAMPUSSECURE_LOGIN_WINDOW_SECONDS", "60"),
+        LOGIN_BLOCK_SECONDS=os.environ.get("CAMPUSSECURE_LOGIN_BLOCK_SECONDS", "120"),
+        TELEGRAM_BOT_TOKEN=os.environ.get("CAMPUSSECURE_TELEGRAM_BOT_TOKEN", "").strip(),
+        TELEGRAM_CHAT_ID=os.environ.get("CAMPUSSECURE_TELEGRAM_CHAT_ID", "").strip(),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
     )
@@ -22,13 +28,26 @@ def create_app(test_config=None):
         app.config.update(test_config)
     if app.config["LAB_MODE"] not in ("secure", "vulnerable"):
         raise ValueError("LAB_MODE must be 'secure' or 'vulnerable'")
+    for key in ("LOGIN_MAX_FAILURES", "LOGIN_WINDOW_SECONDS", "LOGIN_BLOCK_SECONDS"):
+        value = app.config[key]
+        if isinstance(value, str) and value.isascii() and value.isdecimal():
+            value = int(value)
+        if type(value) is not int or value <= 0:
+            raise ValueError(f"CAMPUSSECURE_{key} must be a positive integer")
+        app.config[key] = value
+
     app.extensions["campussecure_lab_mode"] = app.config["LAB_MODE"]
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
+    app.cli.add_command(flush_login_alerts)
 
     @app.before_request
     def load_user_and_check_csrf():
         g.user = None
+        if request.method == "POST" and request.endpoint == "auth.login":
+            remaining = active_login_block()
+            if remaining:
+                return login_block_response(remaining)
         user_id = session.get("user_id")
         if user_id is not None:
             g.user = db.get_db().execute(

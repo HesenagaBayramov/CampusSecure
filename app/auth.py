@@ -6,6 +6,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from werkzeug.security import check_password_hash
 
 from .db import get_db
+from .login_security import active_login_block, login_block_response, record_failed_login
 
 bp = Blueprint("auth", __name__)
 
@@ -35,8 +36,15 @@ def login():
             (username,),
         ).fetchone()
         if user is None or not check_password_hash(user["password_hash"], password):
+            remaining = record_failed_login()
+            if remaining:
+                return login_block_response(remaining)
             flash("Invalid username or password.", "error")
         else:
+            # A concurrent failure can start a block during password verification.
+            remaining = active_login_block()
+            if remaining:
+                return login_block_response(remaining)
             session.clear()
             session["user_id"] = user["id"]
             return redirect(url_for("admin.dashboard" if user["role"] == "admin" else "student.dashboard"))
