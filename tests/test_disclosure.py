@@ -208,14 +208,23 @@ def test_lab_ssh_metadata_defaults_to_fictional(tmp_path):
     assert b"ssh_lab_user=campuslab" in response.data
 
 
-def test_backup_lists_empty_demo_folder_only_in_vulnerable_mode(tmp_path):
+def test_backup_demo_file_is_inline_and_always_empty(tmp_path, monkeypatch):
     secure = make_app(tmp_path, "secure").test_client()
     vulnerable = make_app(tmp_path, "vulnerable").test_client()
-
     assert secure.get("/backup/").status_code == 404
+    assert secure.get("/backup/id_rsa").status_code == 404
+
     listing = vulnerable.get("/backup/")
     assert listing.status_code == 200
-    assert b"<summary>id_rsa/</summary>" in listing.data
-    assert b"This demo folder is empty." in listing.data
-    assert vulnerable.get("/backup/id_rsa").status_code == 404
-    assert vulnerable.get("/backup/id_rsa/").status_code == 404
+    assert b'<a href="/backup/id_rsa">id_rsa</a>' in listing.data
+
+    demo_backup = tmp_path / "backup"
+    demo_backup.mkdir()
+    (demo_backup / "id_rsa").write_bytes(b"nonempty test fixture")
+    monkeypatch.setattr("app.disclosure.FIXTURE_ROOT", tmp_path)
+
+    response = vulnerable.get("/backup/id_rsa")
+    assert response.status_code == 200
+    assert response.data == b""
+    assert response.mimetype == "text/plain"
+    assert "Content-Disposition" not in response.headers

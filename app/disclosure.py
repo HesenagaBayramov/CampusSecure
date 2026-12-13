@@ -92,6 +92,13 @@ def directory_index(directory):
     )
 
 
+@bp.get("/backup/id_rsa")
+def backup_demo_file():
+    require_disclosure_mode()
+    # Use a fixed empty response. Never serve a file with this name from disk.
+    return Response(b"", mimetype="text/plain")
+
+
 def lab_file(directory, filename):
     require_disclosure_mode()
     if filename not in LAB_FILES[directory]:
