@@ -11,6 +11,13 @@ from . import lab_policy
 bp = Blueprint("disclosure", __name__)
 # Never place these fixtures in Flask's public static directory.
 FIXTURE_ROOT = Path(__file__).with_name("lab_fixtures")
+BACKUP_DEMO_FILE = Path(__file__).parent / "templates" / "disclosure" / "id_rsa"
+BACKUP_DEMO_HEADER = b"SSH PRIVATE KEY PLACEHOLDER - NOT A REAL KEY"
+BACKUP_DEMO_NOTES = {
+    b"CampusSecure training lab: this file contains no usable credential.",
+    b"Keep private keys outside directories served by the web application.",
+    b"Educational demonstration only.",
+}
 LAB_FILES = {
     "backup": ("old-config.txt", "backup-notes.txt", "database-info.txt"),
     "logs": ("application.log", "access.log", "error.log"),
@@ -95,13 +102,21 @@ def directory_index(directory):
 @bp.get("/backup/id_rsa")
 def backup_demo_file():
     require_disclosure_mode()
-    # This fixed illustration cannot load credentials from disk.
-    return Response(
-        "SSH PRIVATE KEY PLACEHOLDER - NOT A REAL KEY\n"
-        "CampusSecure training lab: this file contains no usable credential.\n"
-        "Keep private keys outside directories served by the web application.\n",
-        mimetype="text/plain",
-    )
+    # The editable demo accepts only predefined lines. Never send arbitrary file bytes.
+    try:
+        with BACKUP_DEMO_FILE.open("rb") as demo_file:
+            contents = demo_file.read(513)
+    except OSError:
+        abort(404)
+    lines = contents.splitlines()
+    if (
+        len(contents) > 512
+        or not lines
+        or lines[0] != BACKUP_DEMO_HEADER
+        or any(line not in BACKUP_DEMO_NOTES for line in lines[1:])
+    ):
+        abort(404)
+    return Response(b"\n".join(lines) + b"\n", mimetype="text/plain")
 
 
 def lab_file(directory, filename):

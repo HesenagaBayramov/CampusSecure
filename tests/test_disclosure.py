@@ -230,3 +230,19 @@ def test_backup_demo_file_shows_only_synthetic_text(tmp_path, monkeypatch):
     assert b"nonempty test fixture" not in response.data
     assert response.mimetype == "text/plain"
     assert "Content-Disposition" not in response.headers
+
+    demo_file = tmp_path / "editable-demo-text"
+    monkeypatch.setattr("app.disclosure.BACKUP_DEMO_FILE", demo_file, raising=False)
+    demo_file.write_text(
+        "SSH PRIVATE KEY PLACEHOLDER - NOT A REAL KEY\n"
+        "Educational demonstration only.\n",
+        encoding="utf-8",
+    )
+    edited = vulnerable.get("/backup/id_rsa")
+    assert edited.status_code == 200
+    assert edited.data.endswith(b"Educational demonstration only.\n")
+
+    demo_file.write_text("unapproved file content", encoding="utf-8")
+    rejected = vulnerable.get("/backup/id_rsa")
+    assert rejected.status_code == 404
+    assert b"unapproved file content" not in rejected.data
