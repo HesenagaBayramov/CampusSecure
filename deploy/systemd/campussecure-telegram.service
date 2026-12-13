@@ -1,0 +1,11 @@
+[Unit]
+Description=Deliver pending CampusSecure Telegram login alerts
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/CampusSecure-login-demo
+Environment="CAMPUSSECURE_DATABASE=%h/CampusSecure/instance/campussecure.sqlite3"
+UnsetEnvironment=CAMPUSSECURE_TELEGRAM_BOT_TOKEN CAMPUSSECURE_TELEGRAM_CHAT_ID
+LoadCredential=telegram-token:%h/.config/campussecure/telegram-token
+LoadCredential=telegram-chat-id:%h/.config/campussecure/telegram-chat-id
+ExecStart=%h/CampusSecure/.venv/bin/python -m flask --app app flush-login-alerts --quiet-if-empty

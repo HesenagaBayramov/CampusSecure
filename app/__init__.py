@@ -6,7 +6,7 @@ import secrets
 from flask import Flask, abort, g, jsonify, redirect, render_template, request, session, url_for
 
 from . import db
-from .login_security import active_login_block, flush_login_alerts, login_block_response
+from .login_security import active_login_block, flush_login_alerts, login_block_response, telegram_setting
 
 
 def create_app(test_config=None):
@@ -19,8 +19,8 @@ def create_app(test_config=None):
         LOGIN_MAX_FAILURES=os.environ.get("CAMPUSSECURE_LOGIN_MAX_FAILURES", "5"),
         LOGIN_WINDOW_SECONDS=os.environ.get("CAMPUSSECURE_LOGIN_WINDOW_SECONDS", "60"),
         LOGIN_BLOCK_SECONDS=os.environ.get("CAMPUSSECURE_LOGIN_BLOCK_SECONDS", "120"),
-        TELEGRAM_BOT_TOKEN=os.environ.get("CAMPUSSECURE_TELEGRAM_BOT_TOKEN", "").strip(),
-        TELEGRAM_CHAT_ID=os.environ.get("CAMPUSSECURE_TELEGRAM_CHAT_ID", "").strip(),
+        TELEGRAM_BOT_TOKEN=telegram_setting("CAMPUSSECURE_TELEGRAM_BOT_TOKEN", "telegram-token"),
+        TELEGRAM_CHAT_ID=telegram_setting("CAMPUSSECURE_TELEGRAM_CHAT_ID", "telegram-chat-id"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
     )

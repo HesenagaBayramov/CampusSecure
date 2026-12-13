@@ -209,3 +209,31 @@ def test_concurrent_failures_create_one_block_and_one_alert(app):
             "SELECT ip, failed_attempts, telegram_pending FROM login_blocks"
         ).fetchall()
     assert [tuple(row) for row in blocks] == [(IP, 2, 1)]
+
+
+def test_systemd_credentials_load_without_environment_secrets(tmp_path, monkeypatch):
+    monkeypatch.delenv("CAMPUSSECURE_TELEGRAM_BOT_TOKEN", raising=False)
+    monkeypatch.delenv("CAMPUSSECURE_TELEGRAM_CHAT_ID", raising=False)
+    monkeypatch.setenv("CREDENTIALS_DIRECTORY", str(tmp_path))
+    (tmp_path / "telegram-token").write_text("fake:systemd-token\n", encoding="utf-8")
+    (tmp_path / "telegram-chat-id").write_text("fake-chat\n", encoding="utf-8")
+
+    app = create_app({"DATABASE": str(tmp_path / "test.sqlite3"), "LAB_MODE": "secure"})
+
+    assert app.config["TELEGRAM_BOT_TOKEN"] == "fake:systemd-token"
+    assert app.config["TELEGRAM_CHAT_ID"] == "fake-chat"
+
+
+def test_periodic_flush_is_quiet_when_queue_is_empty(app, monkeypatch):
+    from app import login_security
+
+    app.config.update(TELEGRAM_BOT_TOKEN="fake:token", TELEGRAM_CHAT_ID="fake-chat")
+
+    def no_network(*args, **kwargs):
+        pytest.fail("An empty queue must not make a network request")
+
+    monkeypatch.setattr(login_security.HTTPSConnection, "request", no_network)
+    result = app.test_cli_runner().invoke(args=["flush-login-alerts", "--quiet-if-empty"])
+
+    assert result.exit_code == 0, result.output
+    assert result.output == ""

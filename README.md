@@ -154,9 +154,55 @@ The IP comes from Flask's `request.remote_addr` in a direct Host-only deployment
 
 The numeric settings must be positive integers. Each new block logs one `login_block_started` event with the IP, failure count and duration. The login security code never logs the password, session cookie, CSRF token or Telegram credentials.
 
-Set both Telegram variables before starting the app to queue one notification per new block. The message contains the IP, failure count and block duration. The login handler only writes to SQLite. From a process using the same database and with authorized Internet access, run `python -m flask --app app flush-login-alerts` to send up to 20 queued messages using the [Telegram Bot API](https://core.telegram.org/bots/api#sendmessage). Run the command periodically for ongoing delivery, or run it manually when connectivity is available. In a Host-only environment without Internet, failed deliveries remain queued for the next run. After an ambiguous network timeout, Telegram may have accepted the message before the app can confirm delivery, so a retry can result in a duplicate message. The lab reset also clears rate-limit history and queued alerts.
+Set both Telegram variables before starting the app to queue one notification per new block. The message contains the IP, failure count and block duration. The login handler only writes to SQLite. From a process using the same database and with authorized Internet access, run `python -m flask --app app flush-login-alerts` to send up to 20 queued messages using the [Telegram Bot API](https://core.telegram.org/bots/api#sendmessage). For automatic delivery, enable the Ubuntu timer described below. In a Host-only environment without Internet, failed deliveries remain queued for the next run. After an ambiguous network timeout, Telegram may have accepted the message before the app can confirm delivery, so a retry can result in a duplicate message. The lab reset also clears rate-limit history and queued alerts.
 
 **Local demo with Burp Suite.** In the isolated lab, use a demo student account and submit an incorrect password five times from the same browser/IP within 60 seconds. Observe the fifth login response in Burp HTTP history, including `429` and `Retry-After`. Show the `login_block_started` event in the Flask console. After the block expires, sign in with the correct demo credentials. If Telegram is configured and connectivity is permitted, run the delivery command and show the alert in the test chat. On a Host-only run, show that the alert remains queued locally.
+
+#### Automatic Telegram alerts on Ubuntu
+
+The optional [systemd user timer](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html) checks the queue roughly every 10 seconds. Flask keeps running while a separate service delivers alerts. Failed deliveries stay queued until a later timer run succeeds.
+
+The supplied service uses `~/CampusSecure-login-demo` for the application, `~/CampusSecure/.venv/bin/python` for Flask, and `~/CampusSecure/instance/campussecure.sqlite3` as the shared database. If the server uses different paths, edit `WorkingDirectory`, `ExecStart` and `CAMPUSSECURE_DATABASE` in the installed unit as appropriate. Keep Flask and the timer on the same database.
+
+From the updated demo checkout, enter the bot credentials into private files and enable the timer. Use a fresh bot token if the old one has been shared. systemd loads these files as [service credentials](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#LoadCredential=).
+
+```bash
+(
+  umask 077
+  install -d -m 700 "$HOME/.config/campussecure"
+  read -rsp "Bot token: " bot_token </dev/tty
+  printf '\n'
+  read -rp "Chat ID: " chat_id </dev/tty
+  if [ -z "$bot_token" ] || [ -z "$chat_id" ]; then
+    echo "Both the bot token and Chat ID are required."
+    exit 1
+  fi
+  printf '%s\n' "$bot_token" > "$HOME/.config/campussecure/telegram-token"
+  printf '%s\n' "$chat_id" > "$HOME/.config/campussecure/telegram-chat-id"
+  chmod 600 "$HOME/.config/campussecure/telegram-token" "$HOME/.config/campussecure/telegram-chat-id"
+) &&
+install -D -m 644 deploy/systemd/campussecure-telegram.service "$HOME/.config/systemd/user/campussecure-telegram.service" &&
+install -D -m 644 deploy/systemd/campussecure-telegram.timer "$HOME/.config/systemd/user/campussecure-telegram.timer" &&
+systemctl --user daemon-reload &&
+systemctl --user enable --now campussecure-telegram.timer
+```
+
+For the Flask terminal, either export the current Telegram settings as above or reuse the credential files:
+
+```bash
+unset CAMPUSSECURE_TELEGRAM_BOT_TOKEN CAMPUSSECURE_TELEGRAM_CHAT_ID
+export CREDENTIALS_DIRECTORY="$HOME/.config/campussecure"
+export CAMPUSSECURE_DATABASE="$HOME/CampusSecure/instance/campussecure.sqlite3"
+```
+
+Start or restart Flask with the existing Secure Mode Host-only settings. After the fifth failed login, leave Flask running and use these commands to show the timer and delivery log:
+
+```bash
+systemctl --user list-timers campussecure-telegram.timer
+journalctl --user -u campussecure-telegram.service -f
+```
+
+The timer runs while the user manager is active. To keep it running after logout and start it at boot, enable [user lingering](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html#enable-linger%20%5BUSER%E2%80%A6%5D) if appropriate with `loginctl enable-linger "$USER"`. To stop automatic delivery, use `systemctl --user disable --now campussecure-telegram.timer`.
 
 ## Controlled security comparison
 

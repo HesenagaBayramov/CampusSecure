@@ -1,9 +1,11 @@
 """SQLite-backed login throttling and deferred Telegram notifications."""
 
 import json
+import os
 from http.client import HTTPSConnection, HTTPException
 from ipaddress import ip_address
 from math import ceil
+from pathlib import Path
 from time import time
 from urllib.parse import quote
 
@@ -12,6 +14,18 @@ from flask import current_app, make_response, render_template, request
 from flask.cli import with_appcontext
 
 from .db import get_db
+
+
+def telegram_setting(environment_key, credential_name):
+    """Read the existing environment setting or the systemd credential file."""
+    value = os.environ.get(environment_key, "").strip()
+    credential_dir = os.environ.get("CREDENTIALS_DIRECTORY")
+    if value or not credential_dir:
+        return value
+    try:
+        return (Path(credential_dir) / credential_name).read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return ""
 
 
 def login_ip():
@@ -132,8 +146,9 @@ def _send_telegram(token, chat_id, alert):
 
 @click.command("flush-login-alerts")
 @click.option("--limit", type=click.IntRange(min=1), default=20, show_default=True)
+@click.option("--quiet-if-empty", is_flag=True, help="Skip the summary when no alerts are delivered.")
 @with_appcontext
-def flush_login_alerts(limit):
+def flush_login_alerts(limit, quiet_if_empty):
     """Attempt safe delivery of pending login block notifications."""
     token = current_app.config["TELEGRAM_BOT_TOKEN"]
     chat_id = current_app.config["TELEGRAM_CHAT_ID"]
@@ -162,4 +177,5 @@ def flush_login_alerts(limit):
             break
         delivered += 1
 
-    click.echo(f"Telegram alerts delivered: {delivered}")
+    if delivered or not quiet_if_empty:
+        click.echo(f"Telegram alerts delivered: {delivered}")
