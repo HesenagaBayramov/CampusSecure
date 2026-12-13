@@ -13,6 +13,14 @@
       {% for filename in filenames %}
       <li><a href="{{ url_for(file_endpoint, filename=filename) }}">{{ filename }}</a></li>
       {% endfor %}
+      {% if directory == 'backup' %}
+      <li>
+        <details>
+          <summary>id_rsa/</summary>
+          <p>This demo folder is empty.</p>
+        </details>
+      </li>
+      {% endif %}
     </ul>
   </main>
 </body>

@@ -206,3 +206,16 @@ def test_lab_ssh_metadata_defaults_to_fictional(tmp_path):
     assert response.status_code == 200
     assert b"ssh_lab_host=NOT_CONFIGURED" in response.data
     assert b"ssh_lab_user=campuslab" in response.data
+
+
+def test_backup_lists_empty_demo_folder_only_in_vulnerable_mode(tmp_path):
+    secure = make_app(tmp_path, "secure").test_client()
+    vulnerable = make_app(tmp_path, "vulnerable").test_client()
+
+    assert secure.get("/backup/").status_code == 404
+    listing = vulnerable.get("/backup/")
+    assert listing.status_code == 200
+    assert b"<summary>id_rsa/</summary>" in listing.data
+    assert b"This demo folder is empty." in listing.data
+    assert vulnerable.get("/backup/id_rsa").status_code == 404
+    assert vulnerable.get("/backup/id_rsa/").status_code == 404
